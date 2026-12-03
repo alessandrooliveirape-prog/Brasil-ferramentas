@@ -1,6 +1,6 @@
 {
   "site": "https://www.toolbrasil.com.br",
-  "timestamp": "2026-12-02T09:24:58.287Z",
+  "timestamp": "2026-12-03T13:50:25.633Z",
   "overallScore": 96,
   "overallStatus": "WARNING",
   "subagents": [
@@ -17,7 +17,7 @@
           "status": 200,
           "ok": true,
           "count": 176,
-          "latencyMs": 754
+          "latencyMs": 597
         },
         "robots": {
           "status": 200,
@@ -141,12 +141,12 @@
       "status": "HEALTHY",
       "score": 15,
       "maxScore": 15,
-      "summary": "Vercel Edge CDN 31ms (TTFB) | widget.js, sw.js e Security Headers 100% nominais.",
+      "summary": "Vercel Edge CDN 22ms (TTFB) | widget.js, sw.js e Security Headers 100% nominais.",
       "details": {
         "edge": {
           "ok": true,
           "status": 200,
-          "ttfbMs": 31,
+          "ttfbMs": 22,
           "securityHeaders": {
             "xContentType": "nosniff",
             "referrerPolicy": "strict-origin-when-cross-origin"
@@ -350,5 +350,5 @@
     }
   ],
   "healingSummary": [],
-  "executionTimeMs": 5625
+  "executionTimeMs": 3984
 }
