@@ -48,9 +48,30 @@ import {
   Dumbbell,
   Briefcase,
   Car,
-  FileSpreadsheet
+  FileSpreadsheet,
+  QrCode
 } from 'lucide-react';
 import AdSensePlaceholder from './AdSensePlaceholder';
+import PixCheckoutModal, { PixUnlockResult } from './PixCheckoutModal';
+
+interface ProClauseFinding {
+  clauseTitle: string;
+  excerpt: string;
+  riskLevel: 'ALTO' | 'MEDIO' | 'BAIXO';
+  explanation: string;
+  suggestedRewrite: string;
+}
+
+interface ProContractReport {
+  mode: 'pro';
+  protocolCode: string;
+  risk: 'ALTO' | 'MEDIO' | 'BAIXO' | 'INCONCLUSIVO';
+  executiveVerdict: string;
+  clausesRiskTable: ProClauseFinding[];
+  cdcLegalBasis: string[];
+  counterProposalMessage: string;
+  negotiationChecklist: string[];
+}
 
 interface AnalysisResult {
   risk: 'ALTO' | 'MEDIO' | 'BAIXO' | 'INCONCLUSIVO';
@@ -124,6 +145,48 @@ export default function DescomplicaContrato() {
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [copiedSummary, setCopiedSummary] = useState<boolean>(false);
   const [copiedLetter, setCopiedLetter] = useState<boolean>(false);
+
+  // Estado do Descomplica Contrato PRO (PIX Zero-Trust)
+  const [pixModalOpen, setPixModalOpen] = useState<boolean>(false);
+  const [proReport, setProReport] = useState<ProContractReport | null>(null);
+  const [proLoading, setProLoading] = useState<boolean>(false);
+  const [proError, setProError] = useState<string>('');
+  const [copiedProProposal, setCopiedProProposal] = useState<boolean>(false);
+
+  const handleUnlockProReport = async (result: PixUnlockResult) => {
+    setProLoading(true);
+    setProError('');
+    try {
+      const resp = await fetch('/api/descomplica-contrato', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: contractText,
+          mode: 'pro',
+          unlockToken: result.unlockToken,
+        }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok || data?.mode !== 'pro') {
+        setProError(data?.error || 'Não foi possível carregar o Parecer PRO agora.');
+        return;
+      }
+      setProReport(data as ProContractReport);
+    } catch {
+      setProError('Erro de conexão ao desbloquear o Parecer PRO.');
+    } finally {
+      setProLoading(false);
+    }
+  };
+
+  const copyProProposal = async () => {
+    if (!proReport?.counterProposalMessage) return;
+    try {
+      await navigator.clipboard.writeText(proReport.counterProposalMessage);
+      setCopiedProProposal(true);
+      window.setTimeout(() => setCopiedProProposal(false), 2500);
+    } catch {}
+  };
 
   // Estado do Player de Áudio Nativo (Web Speech API)
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
@@ -1114,6 +1177,137 @@ export default function DescomplicaContrato() {
                 </div>
               </div>
             )}
+
+            {/* ============================================================== */}
+            {/* DESCOMPLICA CONTRATO PRO (PIX ZERO-TRUST R$ 6,90)             */}
+            {/* ============================================================== */}
+            <div className="rounded-2xl border-2 border-emerald-300 dark:border-emerald-700 bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/50 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/30 p-5 sm:p-6 space-y-4">
+              {!proReport ? (
+                <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 no-print">
+                  <div className="space-y-2 flex-1">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Descomplica Contrato PRO</span>
+                    </span>
+                    <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+                      Desbloqueie o Parecer Cláusula a Cláusula + Minuta de Contraproposta Pronta
+                    </h4>
+                    <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                      <li>Tabela detalhada de cada cláusula de risco com redação substitutiva sugerida</li>
+                      <li>Fundamentação jurídica baseada no Código de Defesa do Consumidor (CDC) e Código Civil</li>
+                      <li>Mensagem de contraproposta pronta para copiar e enviar antes de assinar + protocolo oficial</li>
+                    </ul>
+                    {proError && <p className="text-xs font-bold text-red-600 dark:text-red-400">{proError}</p>}
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={proLoading}
+                    onClick={() => setPixModalOpen(true)}
+                    className="w-full lg:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm shadow-md transition-colors cursor-pointer shrink-0"
+                  >
+                    <QrCode className="w-4 h-4" />
+                    <span>{proLoading ? 'Carregando Parecer PRO...' : 'Desbloquear PRO via PIX (R$ 6,90)'}</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 dark:border-emerald-800 pb-3">
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-emerald-600 text-white">
+                        <ShieldCheck className="w-3 h-3" />
+                        <span>PARECER PRO LIBERADO • {proReport.protocolCode}</span>
+                      </span>
+                      <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1">
+                        {proReport.executiveVerdict}
+                      </h4>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handlePrintReport}
+                      className="no-print px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Printer className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>Imprimir / Salvar PDF A4</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-3">
+                    <h5 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                      Análise Cláusula a Cláusula & Redação Sugerida
+                    </h5>
+                    <div className="grid grid-cols-1 gap-3">
+                      {proReport.clausesRiskTable.map((item, idx) => (
+                        <div
+                          key={idx}
+                          className="p-4 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <strong className="text-sm text-slate-900 dark:text-white">{item.clauseTitle}</strong>
+                            <span
+                              className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                                item.riskLevel === 'ALTO'
+                                  ? 'bg-red-100 text-red-800'
+                                  : item.riskLevel === 'MEDIO'
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : 'bg-emerald-100 text-emerald-800'
+                              }`}
+                            >
+                              RISCO {item.riskLevel}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-600 dark:text-slate-300">{item.explanation}</p>
+                          <div className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-950 dark:text-emerald-200">
+                            <strong>Sugestão de Redação:</strong> {item.suggestedRewrite}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h5 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                      Base Legal (CDC / Código Civil)
+                    </h5>
+                    <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4">
+                      {proReport.cdcLegalBasis.map((law, i) => (
+                        <li key={i}>{law}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <h5 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                        Minuta de Contraproposta Pronta
+                      </h5>
+                      <button
+                        type="button"
+                        onClick={copyProProposal}
+                        className="no-print px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        {copiedProProposal ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>{copiedProProposal ? 'Contraproposta Copiada!' : 'Copiar Contraproposta'}</span>
+                      </button>
+                    </div>
+                    <pre className="whitespace-pre-wrap font-sans text-xs sm:text-sm bg-white dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200">
+                      {proReport.counterProposalMessage}
+                    </pre>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <PixCheckoutModal
+              open={pixModalOpen}
+              onClose={() => setPixModalOpen(false)}
+              productId="descomplica_contrato_pro"
+              productTitle="Descomplica Contrato PRO — ToolBrasil"
+              productSubtitle="Parecer cláusula a cláusula + base legal CDC + contraproposta pronta + protocolo oficial."
+              priceLabel="R$ 6,90"
+              resourceId={selectedPreset || 'contrato'}
+              onUnlocked={handleUnlockProReport}
+            />
 
             {/* ============================================================== */}
             {/* EXPANSÃO 3: LAUDO TÉCNICO FORMATADO PARA IMPRESSÃO A4          */}

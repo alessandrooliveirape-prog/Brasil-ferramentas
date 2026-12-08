@@ -6,6 +6,8 @@
  * Protege a chave de API em variável de ambiente (GEMINI_API_KEY ou GROQ_API_KEY).
  */
 
+import { verifyUnlockTokenForProduct } from './_pixEngine';
+
 const SYSTEM_PROMPT = `Você é o DescomplicaContrato, especialista em direito do consumidor e contratos civis focado em proteger o cidadão comum contra abusos contratuais.
 Sua missão é analisar o contrato fornecido e gerar um resumo falado, direto, sem qualquer termo em juridiquês. O texto final será lido pelo sintetizador de voz nativo do dispositivo do usuário e deve durar até 2 minutos (entre 220 e 280 palavras).
 
@@ -202,15 +204,152 @@ function generateFallbackAnalysis(text: string) {
   };
 }
 
+export interface ProClauseFinding {
+  clauseTitle: string;
+  excerpt: string;
+  riskLevel: 'ALTO' | 'MEDIO' | 'BAIXO';
+  explanation: string;
+  suggestedRewrite: string;
+}
+
+export interface ProContractReport {
+  mode: 'pro';
+  protocolCode: string;
+  risk: 'ALTO' | 'MEDIO' | 'BAIXO' | 'INCONCLUSIVO';
+  executiveVerdict: string;
+  clausesRiskTable: ProClauseFinding[];
+  cdcLegalBasis: string[];
+  counterProposalMessage: string;
+  negotiationChecklist: string[];
+}
+
+export function buildDeterministicProReport(contractText: string, protocolCode: string): ProContractReport {
+  const lower = contractText.toLowerCase();
+  const findings: ProClauseFinding[] = [];
+  const cdcBasis: string[] = [
+    'Art. 51, IV do CDC — São nulas de pleno direito cláusulas que estabeleçam obrigações abusivas ou coloquem o consumidor em desvantagem exagerada.',
+    'Art. 6º, III do CDC — Direito à informação clara, adequada e ostensiva sobre valores, prazos, multas e condições de rescisão.',
+  ];
+
+  const extractSnippet = (regex: RegExp, fallback: string) => {
+    const match = contractText.match(regex);
+    if (!match || match.index === undefined) return fallback;
+    const start = Math.max(0, match.index - 45);
+    const end = Math.min(contractText.length, match.index + 135);
+    return contractText.slice(start, end).replace(/\s+/g, ' ').trim();
+  };
+
+  if (/multa|rescis|penalidade|fidelidade/i.test(lower)) {
+    const isSevere = /30%|40%|50%|100%|integral/i.test(lower);
+    findings.push({
+      clauseTitle: 'Multa Rescisória / Fidelidade',
+      excerpt: extractSnippet(/multa|rescis[aã]o|penalidade|fidelidade/i, 'Cláusula com previsão de penalidade em caso de rescisão antecipada.'),
+      riskLevel: isSevere ? 'ALTO' : 'MEDIO',
+      explanation: isSevere
+        ? 'Multas acima de 10% a 20% ou cobrança integral das parcelas vincendas costumam ser consideradas desproporcionais pelos tribunais brasileiros.'
+        : 'A penalidade rescisória precisa ser estritamente proporcional ao período restante de vigência e recíproca para ambas as partes.',
+      suggestedRewrite: 'Em caso de rescisão antecipada imotivada, incidirá multa limitada a 10% (dez por cento) sobre o saldo proporcional dos meses restantes, sendo isenta em caso de descumprimento pela contratada.',
+    });
+    cdcBasis.push('Art. 413 do Código Civil — A penalidade deve ser reduzida equitativamente se a obrigação principal tiver sido cumprida em parte ou se for manifestamente excessiva.');
+  }
+
+  if (/renova[cç][aã]o autom[aá]tica|renova-se automaticamente|prazo indeterminado/i.test(lower)) {
+    findings.push({
+      clauseTitle: 'Renovação Automática e Aviso Prévio',
+      excerpt: extractSnippet(/renova[cç][aã]o autom[aá]tica|renova-se automaticamente|prazo indeterminado/i, 'Previsão de prorrogação automática do contrato ao final do prazo.'),
+      riskLevel: 'ALTO',
+      explanation: 'A renovação silenciosa sem aviso prévio expresso pode prender o contratante a um novo ciclo de cobrança ou fidelidade indesejada.',
+      suggestedRewrite: 'Ao término do prazo inicial, o contrato somente será renovado mediante aceite expresso por escrito, podendo ser encerrado a qualquer momento mediante aviso simples de 30 dias sem multa.',
+    });
+  }
+
+  if (/foro|comarca/i.test(lower)) {
+    findings.push({
+      clauseTitle: 'Foro de Eleição',
+      excerpt: extractSnippet(/foro|comarca/i, 'Definição de foro judicial exclusivo em comarca específica.'),
+      riskLevel: 'MEDIO',
+      explanation: 'Foro distante do domicílio do consumidor ou contratante dificulta eventual defesa judicial e pode ser afastado em relações de consumo.',
+      suggestedRewrite: 'Fica eleito o foro do domicílio do CONTRATANTE para dirimir eventuais controvérsias oriundas deste instrumento.',
+    });
+    cdcBasis.push('Art. 101, I do CDC — Nas ações de responsabilidade do fornecedor, a demanda pode ser proposta no domicílio do consumidor.');
+  }
+
+  if (/sinal|arras|cau[cç][aã]o|reten[cç][aã]o/i.test(lower)) {
+    findings.push({
+      clauseTitle: 'Sinal, Caução ou Retenção de Valores',
+      excerpt: extractSnippet(/sinal|arras|cau[cç][aã]o|reten[cç][aã]o/i, 'Cláusula tratando de retenção de sinal ou caução.'),
+      riskLevel: 'ALTO',
+      explanation: 'A perda integral do sinal ou retenção sem prestação de contas clara gera desequilíbrio contratual.',
+      suggestedRewrite: 'Em caso de desistência formal, eventual retenção limitar-se-á às despesas comprovadamente incorridas até a data do pedido, devolvendo-se o saldo em até 10 dias úteis.',
+    });
+  }
+
+  if (/reajuste|igpm|igp-m|ipca|juros/i.test(lower)) {
+    findings.push({
+      clauseTitle: 'Índice de Reajuste e Encargos Moratórios',
+      excerpt: extractSnippet(/reajuste|igp-?m|ipca|juros/i, 'Regra de correção monetária anual ou encargos por atraso.'),
+      riskLevel: 'MEDIO',
+      explanation: 'Índices voláteis (como IGP-M) ou multas moratórias acima de 2% em relações de consumo elevam significativamente o custo ao longo do tempo.',
+      suggestedRewrite: 'O reajuste anual observará exclusivamente a variação acumulada do IPCA/IBGE. Em caso de atraso, aplicam-se multa moratória máxima de 2% e juros de 1% ao mês.',
+    });
+    cdcBasis.push('Art. 52, §1º do CDC — Multas de mora decorrentes do inadimplemento de obrigações não podem ser superiores a 2% do valor da prestação.');
+  }
+
+  if (findings.length === 0) {
+    findings.push({
+      clauseTitle: 'Revisão Geral de Obrigações e Prazos',
+      excerpt: contractText.slice(0, 150).replace(/\s+/g, ' ').trim(),
+      riskLevel: 'BAIXO',
+      explanation: 'Não foram detectadas expressões clássicas de multa abusiva ou renovação silenciosa, mas vale confirmar prazo de entrega, forma de pagamento e hipótese de distrato.',
+      suggestedRewrite: 'Recomenda-se incluir cláusula expressa de rescisão bilateral mediante aviso prévio de 30 dias sem ônus em caso de descumprimento.',
+    });
+  }
+
+  const hasHigh = findings.some((f) => f.riskLevel === 'ALTO');
+  const risk: 'ALTO' | 'MEDIO' | 'BAIXO' = hasHigh ? 'ALTO' : findings.some((f) => f.riskLevel === 'MEDIO') ? 'MEDIO' : 'BAIXO';
+
+  const counterProposalMessage = [
+    `Olá! Analisei a minuta do contrato enviado e tenho interesse em seguirmos com a assinatura, mas gostaria de alinhar ${findings.length} ajuste(s) pontual(is) para segurança de ambas as partes:`,
+    '',
+    ...findings.map((f, i) => `${i + 1}. ${f.clauseTitle}: ${f.suggestedRewrite}`),
+    '',
+    'Podemos atualizar a minuta com esses pontos para finalizarmos a assinatura? Obrigado(a)!',
+  ].join('\n');
+
+  return {
+    mode: 'pro',
+    protocolCode,
+    risk,
+    executiveVerdict:
+      risk === 'ALTO'
+        ? `Foram detectados ${findings.filter((f) => f.riskLevel === 'ALTO').length} ponto(s) de risco elevado que recomendam revisão escrita antes da assinatura.`
+        : risk === 'MEDIO'
+        ? `Contrato assinável após ajustes pontuais em ${findings.length} cláusula(s) de atenção.`
+        : 'Contrato com estrutura equilibrada; confirme apenas valores, datas e recibo de assinatura.',
+    clausesRiskTable: findings,
+    cdcLegalBasis: Array.from(new Set(cdcBasis)),
+    counterProposalMessage,
+    negotiationChecklist: [
+      'Confirmar se valores, prazos e entregas correspondem integralmente ao combinado por escrito.',
+      'Exigir proporcionalidade e reciprocidade na cláusula de multa rescisória.',
+      'Solicitar exclusão de renovação automática sem aceite prévio expresso.',
+      'Guardar cópia assinada (ou assinatura eletrônica ICP/Gov.br) e comprovantes de pagamento.',
+    ],
+  };
+}
+
 // Handler padrão compatível com Serverless Vercel / Node.js
 export default async function handler(req: any, res: any) {
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Método não permitido. Utilize POST.' });
   }
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    const { text } = body || {};
+    const { text, mode, unlockToken } = body || {};
 
     if (!text || typeof text !== 'string' || text.trim().length < 20) {
       return res.status(400).json({
@@ -220,8 +359,20 @@ export default async function handler(req: any, res: any) {
 
     if (text.length > 25000) {
       return res.status(400).json({
-        error: 'O texto excede o limite máximo permitido para análise gratuita.'
+        error: 'O texto excede o limite máximo permitido para análise.'
       });
+    }
+
+    if (mode === 'pro') {
+      // Zero-Trust: NUNCA confia em flags do cliente (ex: is_unlocked: true); exige unlockToken HMAC assinado
+      const verified = await verifyUnlockTokenForProduct(unlockToken, 'descomplica_contrato_pro');
+      if (!verified) {
+        return res.status(403).json({
+          error: 'Acesso PRO bloqueado: pagamento PIX não verificado ou token expirado.'
+        });
+      }
+      const proReport = buildDeterministicProReport(text, String(verified.protocol || 'TB-PRO'));
+      return res.status(200).json(proReport);
     }
 
     const result = await processContractAnalysis(text);

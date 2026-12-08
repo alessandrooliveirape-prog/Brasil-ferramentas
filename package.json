@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "node --max-old-space-size=2048 ./node_modules/typescript/bin/tsc --noEmit",
+    "test": "npx tsx --test tests/pix-monetization.test.ts",
     "indexnow": "node --max-old-space-size=2048 ./node_modules/tsx/dist/cli.mjs scripts/submit-indexnow.ts",
     "orchestrator": "node --max-old-space-size=2048 ./node_modules/tsx/dist/cli.mjs scripts/master_orchestrator.ts",
     "orchestrator:dry": "node --max-old-space-size=2048 ./node_modules/tsx/dist/cli.mjs scripts/master_orchestrator.ts --dry-run",
