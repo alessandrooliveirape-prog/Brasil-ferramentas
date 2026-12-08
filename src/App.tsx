@@ -47,6 +47,7 @@ const Institucional = lazy(() => import('./components/Institucional'));
 const DesenvolvedoresView = lazy(() => import('./components/DesenvolvedoresView'));
 const GuidesView = lazy(() => import('./components/GuidesView'));
 import AdSensePlaceholder from './components/AdSensePlaceholder';
+import AffiliateRecommendationCard from './components/AffiliateRecommendationCard';
 const SEOAnalyzer = lazy(() => import('./components/SEOAnalyzer'));
 const CommandPalette = lazy(() => import('./components/CommandPalette'));
 import MobileCategoryRail from './components/MobileCategoryRail';
@@ -274,6 +275,7 @@ export default function App() {
       'cookies': 'cookies',
       'gestao-de-cookies': 'cookies',
       'anunciantes': 'anunciantes',
+      'anuncie': 'anunciantes',
       'transparencia-adsense': 'transparencia-adsense'
     };
 
@@ -1907,6 +1909,13 @@ export default function App() {
             </div>
           )}
 
+          {currentRoute.view !== 'institucional' && currentRoute.view !== 'not-found' && (
+            <AffiliateRecommendationCard
+              category={currentRoute.categoryId}
+              placement={`toolbrasil_${currentRoute.view}`}
+            />
+          )}
+
           {/* ADSENSE BOTTOM ANCHOR */}
           <AdSensePlaceholder slotId="slot-4" position="final" />
 
@@ -1977,7 +1986,7 @@ export default function App() {
                 <li><a href="/termos-de-uso" className="inline-block py-0.5 hover:text-emerald-400">Termos de Uso</a></li>
                 <li><a href="/cookies" className="inline-block py-0.5 hover:text-emerald-400">Preferências de Cookies</a></li>
                 <li><a href="/transparencia-adsense" className="inline-block py-0.5 hover:text-emerald-400">Transparência AdSense</a></li>
-                <li><a href="/anunciantes" className="inline-block py-0.5 hover:text-emerald-400">Mídia Kit / Anunciantes</a></li>
+                <li><a href="/anuncie" className="inline-block py-0.5 hover:text-emerald-400 font-semibold text-emerald-400">Anuncie / Mídia Kit</a></li>
               </ul>
             </div>
           </div>

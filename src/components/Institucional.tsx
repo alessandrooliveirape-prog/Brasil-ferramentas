@@ -18,7 +18,8 @@ export default function Institucional({ pageId }: InstitucionalProps) {
         pageId === 'sobre-nos' || pageId === 'quem-somos' ? 'sobre' :
           pageId === 'fale-conosco' ? 'contato' :
             pageId === 'gestao-de-cookies' ? 'cookies' :
-              pageId;
+              pageId === 'anuncie' ? 'anunciantes' :
+                pageId;
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-10 shadow-sm font-sans text-slate-800 dark:text-slate-100" id="inst-container">
@@ -791,16 +792,18 @@ function Anunciantes() {
         <ul className="list-disc pl-5 space-y-1.5">
           <li><strong>Audiência Qualificada:</strong> Tráfego orgânico composto por contadores, profissionais de RH, desenvolvedores de software e estudantes universitários.</li>
           <li><strong>Alta Intencionalidade de Compra:</strong> Usuários calculando simulações de financiamentos habitacionais, consórcios, investimentos de renda fixa e abertura de empresas.</li>
-          <li><strong>Formatos Diversificados:</strong> Banners IAB responsivos de alto impacto, parcerias editoriais institucionais e anúncios programáticos via Google AdSense.</li>
+          <li><strong>Formatos Diversificados:</strong> Patrocínio contextual de categorias, cards nativos de parceiros, publieditoriais técnicos e veiculação direta sob medida.</li>
         </ul>
 
         <div className="p-5 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl space-y-2 mt-4">
           <span className="font-bold text-emerald-900 dark:text-emerald-300 text-sm block">Interessado em Nosso Mídia Kit?</span>
           <p className="text-[11px] text-slate-600 dark:text-slate-300">
-            Entre em contato com nossa equipe comercial para propostas sob medida de patrocínio ou veiculação direta:
+            Entre em contato diretamente com nossa gestão comercial para propostas de patrocínio contextual ou destaque de marca (contratação simplificada via PIX ou faturamento direto):
           </p>
           <p className="font-mono font-bold text-emerald-700 dark:text-emerald-400 text-sm">
-            comercial@toolbrasil.com.br
+            <a href="mailto:alessandrooliveirape@gmail.com?subject=Proposta%20Comercial%20-%20ToolBrasil" className="hover:underline">
+              alessandrooliveirape@gmail.com
+            </a>
           </p>
         </div>
       </div>
