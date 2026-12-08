@@ -6,7 +6,7 @@
  * Protege a chave de API em variável de ambiente (GEMINI_API_KEY ou GROQ_API_KEY).
  */
 
-import { verifyUnlockTokenForProduct } from './_pixEngine';
+import { verifyUnlockTokenForProduct } from './_pixEngine.js';
 
 const SYSTEM_PROMPT = `Você é o DescomplicaContrato, especialista em direito do consumidor e contratos civis focado em proteger o cidadão comum contra abusos contratuais.
 Sua missão é analisar o contrato fornecido e gerar um resumo falado, direto, sem qualquer termo em juridiquês. O texto final será lido pelo sintetizador de voz nativo do dispositivo do usuário e deve durar até 2 minutos (entre 220 e 280 palavras).
