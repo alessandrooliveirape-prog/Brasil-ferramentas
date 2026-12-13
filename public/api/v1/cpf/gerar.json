@@ -3,70 +3,70 @@
   "fonte": "Tool Brasil - API Pública",
   "url": "https://www.toolbrasil.com.br",
   "documentacao": "https://www.toolbrasil.com.br/desenvolvedores",
-  "atualizado_em": "2026-12-12T04:30:10.858Z",
+  "atualizado_em": "2026-12-13T03:17:35.425Z",
   "tipo": "CPF",
   "algoritmo": "Módulo 11 Oficial da Receita Federal",
   "aviso": "Dados sintéticos gerados estritamente para testes de software, QA e homologação. Em conformidade com a LGPD.",
   "total": 10,
   "dados": [
     {
-      "cpf": "107.980.245-26",
-      "cpf_raw": "10798024526",
-      "regiao_origem": "BA, SE",
+      "cpf": "982.745.257-60",
+      "cpf_raw": "98274525760",
+      "regiao_origem": "ES, RJ",
       "valido": true
     },
     {
-      "cpf": "313.512.153-45",
-      "cpf_raw": "31351215345",
-      "regiao_origem": "CE, MA, PI",
-      "valido": true
-    },
-    {
-      "cpf": "047.029.261-01",
-      "cpf_raw": "04702926101",
+      "cpf": "635.333.411-78",
+      "cpf_raw": "63533341178",
       "regiao_origem": "DF, GO, MS, MT, TO",
       "valido": true
     },
     {
-      "cpf": "543.252.554-27",
-      "cpf_raw": "54325255427",
+      "cpf": "938.809.943-58",
+      "cpf_raw": "93880994358",
+      "regiao_origem": "CE, MA, PI",
+      "valido": true
+    },
+    {
+      "cpf": "323.271.994-50",
+      "cpf_raw": "32327199450",
       "regiao_origem": "AL, PB, PE, RN",
       "valido": true
     },
     {
-      "cpf": "248.006.678-95",
-      "cpf_raw": "24800667895",
-      "regiao_origem": "SP",
+      "cpf": "011.725.325-16",
+      "cpf_raw": "01172532516",
+      "regiao_origem": "BA, SE",
       "valido": true
     },
     {
-      "cpf": "114.518.768-40",
-      "cpf_raw": "11451876840",
-      "regiao_origem": "SP",
-      "valido": true
-    },
-    {
-      "cpf": "753.737.424-49",
-      "cpf_raw": "75373742449",
-      "regiao_origem": "AL, PB, PE, RN",
-      "valido": true
-    },
-    {
-      "cpf": "044.229.229-55",
-      "cpf_raw": "04422922955",
+      "cpf": "123.300.599-57",
+      "cpf_raw": "12330059957",
       "regiao_origem": "PR, SC",
       "valido": true
     },
     {
-      "cpf": "009.445.288-13",
-      "cpf_raw": "00944528813",
-      "regiao_origem": "SP",
+      "cpf": "743.280.012-05",
+      "cpf_raw": "74328001205",
+      "regiao_origem": "AC, AM, AP, PA, RO, RR",
       "valido": true
     },
     {
-      "cpf": "330.679.732-40",
-      "cpf_raw": "33067973240",
+      "cpf": "687.042.167-68",
+      "cpf_raw": "68704216768",
+      "regiao_origem": "ES, RJ",
+      "valido": true
+    },
+    {
+      "cpf": "920.758.642-84",
+      "cpf_raw": "92075864284",
       "regiao_origem": "AC, AM, AP, PA, RO, RR",
+      "valido": true
+    },
+    {
+      "cpf": "145.998.293-23",
+      "cpf_raw": "14599829323",
+      "regiao_origem": "CE, MA, PI",
       "valido": true
     }
   ]
