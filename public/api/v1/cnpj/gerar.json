@@ -3,69 +3,69 @@
   "fonte": "Tool Brasil - API Pública",
   "url": "https://www.toolbrasil.com.br",
   "documentacao": "https://www.toolbrasil.com.br/desenvolvedores",
-  "atualizado_em": "2026-12-16T05:13:18.070Z",
+  "atualizado_em": "2026-12-16T20:25:07.977Z",
   "tipo": "CNPJ",
   "algoritmo": "Módulo 11 Oficial da Receita Federal",
   "aviso": "Dados sintéticos gerados para testes e desenvolvimento de software conforme a LGPD.",
   "total": 10,
   "dados": [
     {
-      "cnpj": "51.590.990/0001-04",
-      "cnpj_raw": "51590990000104",
+      "cnpj": "76.983.426/0001-74",
+      "cnpj_raw": "76983426000174",
       "tipo_estabelecimento": "Matriz (0001)",
       "valido": true
     },
     {
-      "cnpj": "18.824.761/0001-23",
-      "cnpj_raw": "18824761000123",
+      "cnpj": "92.922.064/0001-68",
+      "cnpj_raw": "92922064000168",
       "tipo_estabelecimento": "Matriz (0001)",
       "valido": true
     },
     {
-      "cnpj": "04.662.542/0001-80",
-      "cnpj_raw": "04662542000180",
+      "cnpj": "49.437.508/0001-40",
+      "cnpj_raw": "49437508000140",
       "tipo_estabelecimento": "Matriz (0001)",
       "valido": true
     },
     {
-      "cnpj": "61.307.596/0001-61",
-      "cnpj_raw": "61307596000161",
+      "cnpj": "76.486.805/0001-59",
+      "cnpj_raw": "76486805000159",
       "tipo_estabelecimento": "Matriz (0001)",
       "valido": true
     },
     {
-      "cnpj": "61.003.602/0001-97",
-      "cnpj_raw": "61003602000197",
+      "cnpj": "06.530.380/0001-52",
+      "cnpj_raw": "06530380000152",
       "tipo_estabelecimento": "Matriz (0001)",
       "valido": true
     },
     {
-      "cnpj": "64.987.836/0001-04",
-      "cnpj_raw": "64987836000104",
+      "cnpj": "52.420.929/0001-73",
+      "cnpj_raw": "52420929000173",
       "tipo_estabelecimento": "Matriz (0001)",
       "valido": true
     },
     {
-      "cnpj": "78.597.849/0001-81",
-      "cnpj_raw": "78597849000181",
+      "cnpj": "74.188.797/0001-39",
+      "cnpj_raw": "74188797000139",
       "tipo_estabelecimento": "Matriz (0001)",
       "valido": true
     },
     {
-      "cnpj": "66.138.270/0001-71",
-      "cnpj_raw": "66138270000171",
+      "cnpj": "83.777.693/0001-50",
+      "cnpj_raw": "83777693000150",
       "tipo_estabelecimento": "Matriz (0001)",
       "valido": true
     },
     {
-      "cnpj": "64.085.230/0001-83",
-      "cnpj_raw": "64085230000183",
+      "cnpj": "72.453.688/0001-76",
+      "cnpj_raw": "72453688000176",
       "tipo_estabelecimento": "Matriz (0001)",
       "valido": true
     },
     {
-      "cnpj": "73.648.952/0001-90",
-      "cnpj_raw": "73648952000190",
+      "cnpj": "38.070.840/0001-01",
+      "cnpj_raw": "38070840000101",
       "tipo_estabelecimento": "Matriz (0001)",
       "valido": true
     }
