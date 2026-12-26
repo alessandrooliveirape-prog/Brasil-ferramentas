@@ -1,6 +1,6 @@
 {
   "site": "https://www.toolbrasil.com.br",
-  "timestamp": "2026-12-25T17:55:56.289Z",
+  "timestamp": "2026-12-26T16:58:26.179Z",
   "overallScore": 96,
   "overallStatus": "WARNING",
   "subagents": [
@@ -17,7 +17,7 @@
           "status": 200,
           "ok": true,
           "count": 176,
-          "latencyMs": 703
+          "latencyMs": 660
         },
         "robots": {
           "status": 200,
@@ -350,5 +350,5 @@
     }
   ],
   "healingSummary": [],
-  "executionTimeMs": 4236
+  "executionTimeMs": 5601
 }
